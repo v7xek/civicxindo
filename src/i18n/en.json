@@ -755,5 +755,14 @@
  "credits.cropped": "resized and cropped",
  "profile.officials_title": "Are you a government official?",
  "profile.officials_sub": "District officers, scheme authors, approvers, sanctioning authorities and portal managers sign in here.",
- "login.official_q": "Government official?"
+ "login.official_q": "Government official?",
+ "sync.off": "Stored on this device",
+ "sync.connecting": "Connecting to database…",
+ "sync.syncing": "Syncing…",
+ "sync.synced": "Synced with database",
+ "sync.offline": "Offline: changes will sync when you reconnect",
+ "sync.error": "Can't reach the database; working on this device",
+ "sync.title_remote": "Shared database",
+ "sync.title_local": "Demo data on this device",
+ "sync.local_sub": "No database connected. Data is kept in this browser only."
 }

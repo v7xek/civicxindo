@@ -10,7 +10,11 @@
     "icons": "node scripts/gen-icons.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.sw.json",
     "deploy": "bash scripts/deploy-gh-pages.sh",
-    "test:e2e": "node tests/e2e/flow.cjs"
+    "test:e2e": "node tests/e2e/flow.cjs",
+    "db:up": "docker compose -f database/docker-compose.yml up -d",
+    "db:down": "docker compose -f database/docker-compose.yml down",
+    "db:psql": "docker compose -f database/docker-compose.yml exec postgres psql -U postgres -d civicxindo",
+    "db:wipe": "docker compose -f database/docker-compose.yml down -v"
   },
   "dependencies": {
     "@fontsource/noto-sans": "^5.3.0",

@@ -4,6 +4,7 @@ import type { AuditEntry, L10n, Notice } from "@/lib/types";
 import { asset, BASE, latency, uid } from "@/lib/utils";
 import { useSettings } from "@/store/settings";
 import { useSession } from "@/store/session";
+import { startSync, withoutSync } from "@/db/remote";
 
 let qc: QueryClient | null = null;
 const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("civicxindo") : null;
@@ -30,8 +31,10 @@ export function ensureSeeded() {
       if (v !== SEED_VERSION) {
         await db.delete();
         await db.open();
-        await seedDatabase();
+        await withoutSync(seedDatabase);
       }
+      // Connect to Postgres (when configured): adopt the shared data, or seed an empty database.
+      if (typeof window !== "undefined") await startSync(changed);
       const visitors = await getMeta<number>("visitors", 14_823_917);
       await setMeta("visitors", visitors + 1);
     })();

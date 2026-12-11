@@ -17,9 +17,8 @@ export const listMyGrievances = (citizenId: string) =>
 export const listAllGrievances = () => net(async () => (await db.grievances.toArray()).sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
 
 export async function createGrievance(p: GrievancePayload) {
-  const count = await db.grievances.count();
   const g: Grievance = {
-    id: uid("grv-"), ref: `GRV/2026/00${312 + count}`, appId: p.appId, citizenId: p.citizenId, subject: p.subject, description: p.description,
+    id: uid("grv-"), ref: `GRV/2026/${String(Math.floor(Date.now() / 1000)).slice(-7)}`, appId: p.appId, citizenId: p.citizenId, subject: p.subject, description: p.description,
     status: "open", createdAt: new Date().toISOString(), updates: [],
   };
   await db.grievances.add(g);

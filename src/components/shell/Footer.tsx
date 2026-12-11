@@ -5,6 +5,7 @@ import { useT } from "@/i18n";
 import { visitorCount } from "@/api/admin";
 import { formatDate, groupIN } from "@/lib/utils";
 import { Wheel } from "../brand/Wheel";
+import { SyncStatus } from "../SyncStatus";
 
 export const FOOTER_PAGES = ["about", "help", "contact", "feedback", "sitemap", "terms", "privacy", "copyright", "hyperlinking", "accessibility", "disclaimer", "image-credits"] as const;
 
@@ -53,6 +54,8 @@ export function Footer() {
             {t("footer.last_updated")}: <span className="num">{formatDate(__BUILD_DATE__, lang)}</span>
             <span className="mx-2 opacity-40">·</span>
             {t("footer.visitors")}: <span className="num font-semibold text-white">{visitors ? groupIN(visitors) : "—"}</span>
+            <span className="mx-2 opacity-40">·</span>
+            <SyncStatus compact />
           </p>
           <p className="font-semibold text-saffron">{t("footer.demo")}</p>
         </div>

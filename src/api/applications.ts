@@ -22,9 +22,9 @@ export const listMyApplications = (citizenId: string) =>
 
 export const getApplication = (id: string) => net(async () => (await db.applications.get(id)) ?? null);
 
+/** Unique across devices (no shared counter): seconds since epoch, last 7 digits. */
 async function nextRef(code: string) {
-  const count = await db.applications.count();
-  return `CXI/2026/${code}/00${1041 + count + Math.floor(Math.random() * 9)}`;
+  return `CXI/2026/${code}/${String(Math.floor(Date.now() / 1000)).slice(-7)}`;
 }
 
 async function detectFraud(p: SubmitPayload): Promise<FraudFlag[]> {

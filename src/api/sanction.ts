@@ -21,10 +21,9 @@ export const createBatch = (schemeId: string, appIds: string[], officer: Officia
     const total = apps.reduce((s, a) => s + (a?.amount ?? 0), 0);
     const remaining = scheme.budget.total - scheme.budget.spent;
     if (total > remaining) throw new Error("Batch total exceeds remaining budget");
-    const count = await db.batches.count();
     const batch: Batch = {
       id: uid("bat-"),
-      ref: `CXI/SAN/2026/${scheme.code}/${201 + count}`,
+      ref: `CXI/SAN/2026/${scheme.code}/${String(Math.floor(Date.now() / 1000)).slice(-6)}`,
       schemeId,
       appIds,
       total,

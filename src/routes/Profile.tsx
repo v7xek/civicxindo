@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { LogIn, LogOut, Download, Trash2, RotateCcw, Bell, Languages, UserRound, Smartphone, Building2, ArrowRight } from "lucide-react";
 import { Wheel } from "@/components/brand/Wheel";
+import { SyncStatus } from "@/components/SyncStatus";
 import { toast } from "sonner";
 import { useSession } from "@/store/session";
 import { useSettings } from "@/store/settings";
@@ -17,6 +18,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { A11yControls } from "@/components/shell/A11yControls";
 import { db } from "@/db";
 import { resetDatabase } from "@/db/seed";
+import { clearRemote, pushAll, remoteEnabled, withoutSync } from "@/db/remote";
 import { changed } from "@/api/client";
 import { promptInstall, useInstall } from "@/pwa/install";
 import { asset, isStandalone, initials, formatDate } from "@/lib/utils";
@@ -60,7 +62,9 @@ export default function Profile() {
         changed();
         toast.success(t("settings.cleared"));
       } else if (confirm === "reset") {
-        await resetDatabase();
+        if (remoteEnabled) await clearRemote();
+        await withoutSync(resetDatabase);
+        if (remoteEnabled) await pushAll();
         logout();
         useSession.getState().logoutOfficial();
         qc.clear();
@@ -149,6 +153,7 @@ export default function Profile() {
       <Card as="section" className="p-6" aria-labelledby="set-app">
         <h2 id="set-app" className="mb-4 text-lg font-semibold">{t("settings.app")}</h2>
         <div className="divide-y divide-line/[0.08]">
+          <div className="pb-4"><SyncStatus /></div>
           <Row icon={<Bell className="size-5" aria-hidden />} title={t("settings.notifications")} body={t("settings.notifications_sub")}>
             <Switch checked={s.notifications} onCheckedChange={toggleNotifications} label={t("settings.notifications")} />
           </Row>
