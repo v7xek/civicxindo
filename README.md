@@ -2,7 +2,7 @@
 
 A Progressive Web App that covers a welfare scheme from start to finish: ministries publish schemes, citizens check eligibility, apply, store documents and track applications, and officials verify, sanction and pay. Every step is logged, budgets are shown as they are spent, and likely fraud is flagged before money is released.
 
-**Live demo:** https://vivekdhamale71-glitch.github.io/civicxindo/ (open it on a phone and tap **Download app** to install).
+**Live demo:** https://v7xek.github.io/civicxindo/ (open it on a phone and tap **Download app** to install).
 
 > **Demo prototype – not an official government website.** All scheme names, departments, people and data are fictional. The app does not use the State Emblem, the national flag or any real ministry or portal logo. The civicXindo mark (a double ring with 24 thin spokes of alternating length and an open hub) is original artwork.
 
