@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import images from "@/data/scheme-images.json";
 import type { Category } from "@/lib/types";
 import { Illustration } from "./Illustration";
@@ -12,11 +12,17 @@ export function SchemePhoto({ schemeId, category, className, eager }: { schemeId
   // Revisions ("rev-kaushal") reuse the live scheme's photo.
   const meta = SCHEME_IMAGES[schemeId] ?? SCHEME_IMAGES[schemeId.replace(/^rev-/, "sch-")];
   const [loaded, setLoaded] = useState(false);
+  const img = useRef<HTMLImageElement>(null);
+  // A prerendered image may finish loading before hydration attaches onLoad.
+  useEffect(() => {
+    if (img.current?.complete && img.current.naturalWidth) setLoaded(true);
+  }, []);
   if (!meta) return <Illustration category={category} className={cn("h-full w-full", className)} />;
   return (
     <div className={cn("relative h-full w-full overflow-hidden bg-ink/[0.06]", className)}>
       <img src={meta.placeholder} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl" />
       <img
+        ref={img}
         src={asset(meta.src)}
         alt=""
         width={800}

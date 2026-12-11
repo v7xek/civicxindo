@@ -764,5 +764,16 @@
  "sync.error": "Can't reach the database; working on this device",
  "sync.title_remote": "Shared database",
  "sync.title_local": "Demo data on this device",
- "sync.local_sub": "No database connected. Data is kept in this browser only."
+ "sync.local_sub": "No database connected. Data is kept in this browser only.",
+ "home.float_credited": "Amount credited",
+ "home.float_verified": "Verified by district office",
+ "home.cat_overline": "Find quickly",
+ "home.cat_title": "Browse by category",
+ "home.cat_count": "{n} schemes",
+ "home.cat_count_1": "1 scheme",
+ "home.featured_overline": "Open now",
+ "dash.s_active": "Active",
+ "dash.s_received": "Received",
+ "dash.s_unread": "Unread",
+ "dash.quick": "Quick actions"
 }

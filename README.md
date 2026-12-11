@@ -17,6 +17,31 @@ npm run preview      # serves dist/ at http://localhost:4173 (use this to test i
 
 Requires Node 18 or later.
 
+## Database (PostgreSQL)
+
+The app keeps a working copy in the browser (IndexedDB) so it is instant and works offline. When a database is configured, every change to shared data (schemes, applications, citizens, officials, notifications, grievances, payment batches, audit log) is pushed to **PostgreSQL**, and changes from other devices are pulled every 4 seconds. Uploaded wallet files never leave the device.
+
+**Run it locally** (needs Docker):
+
+```bash
+npm run db:up        # PostgreSQL 16 + PostgREST API (port 3001) + Adminer viewer (port 8080)
+npm run dev          # .env.development.local points the app at http://localhost:3001
+```
+
+- **See the data:** open http://localhost:8080 (Adminer: System *PostgreSQL*, Server `postgres`, User `postgres`, Password `civicxindo`, Database `civicxindo`). Browse the views `schemes`, `applications`, `citizens`, `officials`, `notifications`, `grievances`, `payment_batches`, `audit_log`. Or run `npm run db:psql`.
+- The first device to connect seeds an empty database; later devices adopt its data. **Reset demo data** in Profile resets the shared database too.
+- `npm run db:down` stops the stack and keeps the data; `npm run db:wipe` deletes the data.
+- Cross-device test: `node tests/e2e/sync.cjs` (two isolated browser profiles that share data only through Postgres).
+
+**Go online with Supabase** (hosted PostgreSQL, free tier; same API, no code changes):
+
+1. Create a project at supabase.com and run `database/02-schema.sql` in its SQL Editor.
+2. Put the values from Project Settings → API into `.env.production.local`:
+   `VITE_DB_URL=https://<project>.supabase.co/rest/v1` and `VITE_DB_KEY=<anon public key>`.
+3. `npm run deploy`.
+
+The demo access rules let anyone with the site read and write. Do not enter real personal data.
+
 ## Deploying to GitHub Pages
 
 The app works from a sub-path, so GitHub Pages (`https://<user>.github.io/<repo>/`) works out of the box:

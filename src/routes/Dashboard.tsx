@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, ClipboardCheck, FileEdit, Wallet, MessageSquare } from "lucide-react";
+import { ClipboardCheck, FileEdit, Wallet, MessageSquare, ListChecks } from "lucide-react";
 import { m } from "motion/react";
 import { listMyApplications } from "@/api/applications";
 import { listSchemes } from "@/api/schemes";
@@ -17,7 +17,9 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { NotificationList } from "@/components/NotificationList";
 import { PLink } from "@/components/PLink";
 import { evaluate, profileFromCitizen } from "@/lib/eligibility";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatINR } from "@/lib/utils";
+import { listNotifications } from "@/api/notifications";
+import { Wheel } from "@/components/brand/Wheel";
 import { spring, fadeUp } from "@/lib/motion";
 import { STAGES } from "@/lib/types";
 
@@ -50,33 +52,49 @@ function DashboardInner() {
   const greet = hour < 12 ? t("dash.morning") : hour < 17 ? t("dash.afternoon") : t("dash.evening");
   const name = citizen ? (lang === "hi" && citizen.nameHi ? citizen.nameHi : citizen.name) : "";
   const active = apps.data?.filter((a) => a.status !== "rejected" && a.stage !== "credited") ?? [];
+  const received = apps.data?.filter((a) => a.stage === "credited").reduce((n, a) => n + a.amount, 0) ?? 0;
+  const notes = useQuery({ queryKey: ["notifications", id], queryFn: () => listNotifications(id!), enabled: !!id });
+  const unread = notes.data?.filter((n) => !n.read).length ?? 0;
   const schemeName = (sid: string) => L(schemes.data?.find((s) => s.id === sid)?.name);
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="text-sm font-medium text-muted">{formatDate(new Date(), lang)}</p>
-        <h1 className="t-scale mt-1 text-[28px] font-semibold tracking-[-0.01em] md:text-[32px]">
+      {/* Welcome banner with a summary of the citizen's activity */}
+      <header className="relative overflow-hidden rounded-sheet bg-navy p-6 text-white shadow-lift dark:bg-[#1A2747] md:p-8">
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 text-white/[0.07]"><Wheel size={280} strokeWidth={1} /></div>
+        <div aria-hidden className="tricolour absolute inset-x-0 bottom-0" />
+        <p className="relative text-sm font-medium text-white/70">{formatDate(new Date(), lang)}</p>
+        <h1 className="t-scale relative mt-1 text-[26px] font-semibold tracking-[-0.01em] text-white md:text-[32px]">
           {greet}{name ? `, ${name.split(" ")[0]}` : ""}
         </h1>
-        {!citizen?.name && <p className="mt-1 text-body">{t("dash.complete_profile")} <PLink to="/profile" className="font-semibold text-info hover:underline">{t("dash.go_profile")}</PLink></p>}
+        {!citizen?.name && <p className="relative mt-1 text-white/80">{t("dash.complete_profile")} <PLink to="/profile" className="font-semibold text-white underline">{t("dash.go_profile")}</PLink></p>}
+        <dl className="relative mt-6 grid max-w-[560px] grid-cols-3 gap-2">
+          {[
+            { label: t("dash.s_active"), value: String(active.length) },
+            { label: t("dash.s_received"), value: formatINR(received) },
+            { label: t("dash.s_unread"), value: String(unread) },
+          ].map((x) => (
+            <div key={x.label} className="rounded-card bg-white/10 px-3 py-2.5">
+              <dt className="truncate text-[11px] font-medium uppercase tracking-wider text-white/70">{x.label}</dt>
+              <dd className="num mt-0.5 text-lg font-bold text-white md:text-xl">{x.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <nav aria-label={t("dash.quick")} className="relative mt-5 flex flex-wrap gap-2">
+          {[
+            { to: "/eligibility", icon: ClipboardCheck, label: t("nav.eligibility") },
+            { to: "/track", icon: ListChecks, label: t("nav.track") },
+            { to: "/wallet", icon: Wallet, label: t("nav.wallet") },
+            { to: "/grievances", icon: MessageSquare, label: t("nav.grievances") },
+          ].map((x) => (
+            <m.div key={x.to} whileTap={{ scale: 0.97 }} transition={spring.snappy}>
+              <PLink to={x.to} className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-navy hover:bg-white/90">
+                <x.icon className="size-4" aria-hidden />{x.label}
+              </PLink>
+            </m.div>
+          ))}
+        </nav>
       </header>
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[
-          { to: "/eligibility", icon: ClipboardCheck, label: t("nav.eligibility") },
-          { to: "/track", icon: ArrowRight, label: t("nav.track") },
-          { to: "/wallet", icon: Wallet, label: t("nav.wallet") },
-          { to: "/grievances", icon: MessageSquare, label: t("nav.grievances") },
-        ].map((x, i) => (
-          <m.div key={x.to} variants={fadeUp} initial="hidden" animate="show" custom={i} whileTap={{ scale: 0.97 }}>
-            <PLink to={x.to} className="card flex min-h-[88px] flex-col justify-between p-4 hover:border-line/[0.16]">
-              <IconTint size={36}><x.icon className="size-4" aria-hidden /></IconTint>
-              <span className="t-scale mt-2 text-sm font-semibold text-ink">{x.label}</span>
-            </PLink>
-          </m.div>
-        ))}
-      </div>
 
       {(queued.data?.length ?? 0) > 0 && (
         <Card className="flex items-center gap-3 border-review/30 p-4">

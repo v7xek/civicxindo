@@ -1,7 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { m } from "motion/react";
-import { ArrowRight, ClipboardCheck, FileText, Search, ShieldCheck, ListChecks, Megaphone, ChartColumn, Building2 } from "lucide-react";
+import { ArrowRight, ClipboardCheck, FileText, Search, ShieldCheck, ListChecks, Megaphone, ChartColumn, Building2, BadgeCheck } from "lucide-react";
+import { SchemePhoto } from "@/components/brand/SchemePhoto";
+import { SectionHeader } from "@/components/SectionHeader";
+import { CATEGORY_ICONS } from "@/lib/categoryIcons";
+import { CATEGORIES } from "@/lib/reference";
+import type { Category } from "@/lib/types";
 import { listSchemes } from "@/api/schemes";
 import { homeStats } from "@/api/stats";
 import { useT } from "@/i18n";
@@ -33,67 +38,94 @@ export default function Home() {
 
   return (
     <div className="space-y-12 md:space-y-16">
-      {/* Hero */}
-      <section className="grain relative -mx-4 overflow-hidden px-4 py-12 md:mx-0 md:rounded-sheet md:border md:border-line/[0.06] md:px-12 md:py-16" aria-labelledby="hero-title">
+      {/* Hero: message and actions on the left, a mosaic of scheme photos on the right */}
+      <section className="grain relative -mx-4 overflow-hidden px-4 pb-8 pt-8 md:mx-0 md:rounded-sheet md:border md:border-line/[0.06] md:px-10 md:py-12 lg:px-12" aria-labelledby="hero-title">
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-[10%] -top-[30%] h-[80%] w-[60%] animate-drift rounded-full bg-saffron opacity-[0.06] blur-3xl" />
-          <div className="absolute -right-[10%] bottom-[-30%] h-[80%] w-[60%] animate-drift rounded-full bg-green opacity-[0.05] blur-3xl [animation-delay:-10s]" />
-          <div className="absolute left-[30%] top-[10%] h-[60%] w-[40%] rounded-full bg-white opacity-[0.05] blur-3xl" />
-          <div className="absolute -right-24 top-1/2 -translate-y-1/2 text-ink opacity-[0.04] md:-right-10">
-            <div className="animate-wheel">
-              <Wheel size={420} strokeWidth={1} />
-            </div>
-          </div>
+          <div className="absolute -left-[10%] -top-[30%] h-[80%] w-[60%] animate-drift rounded-full bg-saffron opacity-[0.07] blur-3xl" />
+          <div className="absolute -right-[10%] bottom-[-30%] h-[80%] w-[60%] animate-drift rounded-full bg-green opacity-[0.06] blur-3xl [animation-delay:-10s]" />
         </div>
-        <div className="relative max-w-[640px]">
-          <p style={heroItem(0).style} className="hero-in mb-4 inline-flex items-center gap-2 rounded-full border border-line/[0.1] bg-card/70 px-3 py-1 text-xs font-semibold text-ink">
-            <span className="size-1.5 rounded-full bg-green" aria-hidden />
-            {t("home.eyebrow")}
-          </p>
-          <h1 style={heroItem(1).style} id="hero-title" className="hero-in text-display text-ink">
-            {t("home.hero")}
-          </h1>
-          {lang === "en" && (
-            <p style={heroItem(2).style} lang="hi" className="hero-in mt-2 text-[1.6rem] font-semibold leading-tight text-ink/70 md:text-[2rem]">
-              हर योजना, एक जगह
+        <div className="relative">
+          <div className="max-w-[680px]">
+            <p style={heroItem(0).style} className="hero-in mb-4 inline-flex items-center gap-2 rounded-full border border-line/[0.1] bg-card/80 px-3 py-1 text-xs font-semibold text-ink shadow-card">
+              <span className="relative flex size-2"><span className="absolute inset-0 animate-breathe rounded-full bg-green" /><span className="relative size-2 rounded-full bg-green" /></span>
+              {t("home.eyebrow")}
             </p>
-          )}
-          <p style={heroItem(3).style} className="hero-in mt-4 max-w-[52ch] text-[17px] text-body">
-            {t("home.hero_sub")}
-          </p>
-          <div style={heroItem(4).style} className="hero-in mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button size="lg" hapticTick onMouseEnter={() => preload("/eligibility")} onTouchStart={() => preload("/eligibility")} onClick={() => nav("/eligibility")}>
-              <ClipboardCheck aria-hidden /> {t("home.cta")}
-            </Button>
-            <Button size="lg" variant="secondary" onMouseEnter={() => preload("/schemes")} onClick={() => nav("/schemes")}>
-              {t("home.browse")} <ArrowRight aria-hidden />
-            </Button>
+            <h1 style={heroItem(1).style} id="hero-title" className="hero-in text-[2.3rem] font-bold leading-[1.05] tracking-[-0.025em] text-ink sm:text-display">
+              {t("home.hero")}
+            </h1>
+            {lang === "en" && (
+              <p style={heroItem(2).style} lang="hi" className="hero-in mt-2 text-[1.45rem] font-semibold leading-tight text-ink/60 md:text-[1.9rem]">
+                हर योजना, एक जगह
+              </p>
+            )}
+            <p style={heroItem(3).style} className="hero-in mt-4 max-w-[50ch] text-base text-body md:text-[17px]">
+              {t("home.hero_sub")}
+            </p>
+            <div style={heroItem(4).style} className="hero-in mt-7 flex flex-col gap-3 sm:flex-row">
+              <Button size="lg" hapticTick onMouseEnter={() => preload("/eligibility")} onTouchStart={() => preload("/eligibility")} onClick={() => nav("/eligibility")}>
+                <ClipboardCheck aria-hidden /> {t("home.cta")}
+              </Button>
+              <Button size="lg" variant="secondary" onMouseEnter={() => preload("/schemes")} onClick={() => nav("/schemes")}>
+                {t("home.browse")} <ArrowRight aria-hidden />
+              </Button>
+            </div>
+            {/* Live stats, folded into the hero */}
+            <dl style={heroItem(5).style} className="hero-in mt-8 grid grid-cols-3 divide-x divide-line/[0.1] rounded-card border border-line/[0.08] bg-card/80 py-3 shadow-card" aria-label={t("home.stats")}>
+              {[
+                { label: t("home.stat_schemes"), value: stats.data?.schemes, fmt: groupIN },
+                { label: t("home.stat_beneficiaries"), value: stats.data?.beneficiaries, fmt: groupIN },
+                { label: t("home.stat_disbursed"), value: stats.data?.disbursed, fmt: (n: number) => compactINR(n, lang) },
+              ].map((x) => (
+                <div key={x.label} className="min-w-0 px-3 sm:px-5">
+                  <dt className="text-[11px] font-medium uppercase leading-tight tracking-wider text-muted sm:text-xs">{x.label}</dt>
+                  <dd className="mt-0.5 text-base font-bold leading-tight text-ink sm:text-xl">
+                    {x.value === undefined ? <span className="skeleton inline-block h-5 w-16 align-middle" /> : <AnimatedNumber value={x.value} format={x.fmt} />}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div aria-hidden className="relative mt-8 md:mt-10">
+            <div className="grid h-[150px] grid-cols-3 gap-2 sm:h-[210px] sm:gap-3 lg:h-[240px]">
+              <div style={heroItem(5).style} className="hero-in overflow-hidden rounded-[18px] shadow-lift sm:rounded-[22px]"><SchemePhoto schemeId="sch-udaan" category="education" eager /></div>
+              <div style={heroItem(6).style} className="hero-in overflow-hidden rounded-[18px] shadow-lift sm:rounded-[22px]"><SchemePhoto schemeId="sch-krishi" category="agriculture" eager /></div>
+              <div style={heroItem(7).style} className="hero-in overflow-hidden rounded-[18px] shadow-lift sm:rounded-[22px]"><SchemePhoto schemeId="sch-vayo" category="pension" eager /></div>
+            </div>
+            <div style={heroItem(8).style} className="hero-in absolute -bottom-4 left-3 hidden sm:left-6 sm:flex items-center gap-3 rounded-card border border-line/[0.08] bg-card/95 px-4 py-3 shadow-lift backdrop-blur">
+              <span className="flex size-9 items-center justify-center rounded-full bg-approved/15 text-approved"><BadgeCheck className="size-5" /></span>
+              <span>
+                <span className="block text-sm font-semibold text-ink">{t("home.float_credited")}</span>
+                <span className="num block text-xs text-muted">₹8,000 · Krishi Sahara</span>
+              </span>
+            </div>
+            <div style={heroItem(9).style} className="hero-in absolute -top-3 right-3 hidden sm:right-6 sm:flex items-center gap-2 rounded-full border border-line/[0.08] bg-card/95 px-3 py-1.5 text-xs font-semibold text-ink shadow-lift">
+              <ShieldCheck className="size-4 text-info" /> {t("home.float_verified")}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Live stats */}
-      <section aria-label={t("home.stats")}>
-        <div className="grid grid-cols-3 gap-2 sm:gap-4">
-          {[
-            { icon: FileText, label: t("home.stat_schemes"), value: stats.data?.schemes, fmt: groupIN },
-            { icon: ListChecks, label: t("home.stat_beneficiaries"), value: stats.data?.beneficiaries, fmt: groupIN },
-            { icon: ChartColumn, label: t("home.stat_disbursed"), value: stats.data?.disbursed, fmt: (n: number) => compactINR(n, lang) },
-          ].map((s, i) => (
-            <Reveal key={s.label} i={i}>
-              <Card className="flex h-full flex-col gap-2 p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4 md:p-6">
-                <IconTint size={48} className="hidden sm:inline-flex"><s.icon className="size-5" aria-hidden /></IconTint>
-                <s.icon className="size-4 text-muted sm:hidden" aria-hidden />
-                <div className="min-w-0">
-                  <p className="text-[17px] font-bold leading-tight tracking-[-0.01em] text-ink sm:whitespace-nowrap sm:text-2xl lg:text-[26px]">
-                    {s.value === undefined ? <span className="skeleton inline-block h-5 w-16 align-middle sm:h-7 sm:w-28" /> : <AnimatedNumber value={s.value} format={s.fmt} />}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-snug text-muted sm:text-sm">{s.label}</p>
-                </div>
-              </Card>
-            </Reveal>
-          ))}
-        </div>
+      {/* Browse by category */}
+      <section aria-labelledby="cat-title">
+        <SectionHeader id="cat-title" overline={t("home.cat_overline")} title={t("home.cat_title")} action={{ to: "/schemes", label: t("home.view_all") }} />
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3 xl:grid-cols-9">
+          {(Object.keys(CATEGORIES) as Category[]).map((c, i) => {
+            const Icon = CATEGORY_ICONS[c];
+            const n = schemes.data?.filter((x) => x.category === c && x.status === "published").length;
+            return (
+              <Reveal as="li" key={c} i={i}>
+                <m.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} transition={spring.snappy} className="h-full">
+                  <PLink to={`/schemes?cat=${c}`} className="card group flex h-full flex-col items-center gap-1.5 px-2 py-3 text-center hover:border-line/[0.16] sm:gap-2 sm:py-4">
+                    <span className="flex size-10 sm:size-11 items-center justify-center rounded-2xl bg-ink/[0.06] text-ink transition-colors group-hover:bg-primary group-hover:text-primary-fg"><Icon className="size-5" aria-hidden /></span>
+                    <span className="t-scale text-[13px] font-semibold leading-tight text-ink">{L(CATEGORIES[c])}</span>
+                    <span className="num text-[11px] text-muted">{n === undefined ? "\u00a0" : t(n === 1 ? "home.cat_count_1" : "home.cat_count", { n })}</span>
+                  </PLink>
+                </m.div>
+              </Reveal>
+            );
+          })}
+        </ul>
       </section>
 
       {/* Get the app (PWA install) */}
@@ -115,15 +147,7 @@ export default function Home() {
 
       {/* Featured schemes */}
       <section aria-labelledby="featured-title">
-        <div className="mb-4 flex items-end justify-between gap-4">
-          <div>
-            <h2 id="featured-title" className="t-scale text-2xl font-semibold">{t("home.featured")}</h2>
-            <p className="text-body">{t("home.featured_sub")}</p>
-          </div>
-          <PLink to="/schemes" className="hidden shrink-0 items-center gap-1 text-sm font-semibold text-info hover:underline sm:flex">
-            {t("home.view_all")} <ArrowRight className="size-4" aria-hidden />
-          </PLink>
-        </div>
+        <SectionHeader id="featured-title" overline={t("home.featured_overline")} title={t("home.featured")} sub={t("home.featured_sub")} action={{ to: "/schemes", label: t("home.view_all") }} />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {schemes.isLoading ? [0, 1, 2].map((i) => <SchemeCardSkeleton key={i} />) : featured.map((s, i) => <SchemeCard key={s.id} s={s} i={i} />)}
         </div>

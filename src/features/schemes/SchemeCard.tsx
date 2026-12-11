@@ -6,6 +6,7 @@ import { SchemePhoto } from "@/components/brand/SchemePhoto";
 import { Badge } from "@/components/ui/misc";
 import { useT } from "@/i18n";
 import { CATEGORIES, stateLabel } from "@/lib/reference";
+import { CATEGORY_ICONS } from "@/lib/categoryIcons";
 import { daysLeft, formatDate, cn } from "@/lib/utils";
 import { isClosingSoon } from "@/api/schemes";
 import { spring, fadeUp } from "@/lib/motion";
@@ -30,6 +31,7 @@ export function ClosingBadge({ s }: { s: Scheme }) {
 
 export function SchemeCard({ s, i = 0, reasons }: { s: Scheme; i?: number; reasons?: React.ReactNode }) {
   const { t, L, lang } = useT();
+  const CatIcon = CATEGORY_ICONS[s.category];
   return (
     <m.article variants={fadeUp} initial="hidden" animate="show" custom={i} className="group relative h-full">
       <m.div whileHover={{ y: -1 }} whileTap={{ scale: 0.97 }} transition={spring.snappy} className="relative h-full">
@@ -38,13 +40,15 @@ export function SchemeCard({ s, i = 0, reasons }: { s: Scheme; i?: number; reaso
         <PLink to={`/schemes/${s.id}`} className="card relative flex h-full flex-col overflow-hidden focus-visible:ring-4 focus-visible:ring-focus/30">
           <m.div layoutId={`scheme-art-${s.id}`} transition={spring.smooth} className="relative aspect-[2/1] w-full overflow-hidden bg-ink/[0.03] sm:aspect-[16/9]">
             <SchemePhoto schemeId={s.id} category={s.category} />
+            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
+              <CatIcon className="size-3.5" aria-hidden />{L(CATEGORIES[s.category])}
+            </span>
           </m.div>
           <div className="flex flex-1 flex-col p-4">
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <m.span layoutId={`scheme-badge-${s.id}`} transition={spring.smooth}>
                 <LevelBadge s={s} />
               </m.span>
-              <span className="text-xs font-medium text-muted">{L(CATEGORIES[s.category])}</span>
               <ClosingBadge s={s} />
             </div>
             <m.h3 layoutId={`scheme-title-${s.id}`} transition={spring.smooth} className="t-scale text-[17px] font-semibold leading-snug text-ink">
@@ -52,9 +56,9 @@ export function SchemeCard({ s, i = 0, reasons }: { s: Scheme; i?: number; reaso
             </m.h3>
             <p className="mt-1 line-clamp-2 text-sm text-body">{L(s.tagline)}</p>
             {reasons}
-            <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-sm">
-              <span className="num font-semibold text-ink">{L(s.benefitLabel)}</span>
-              <span className={cn("flex items-center gap-1 text-xs text-muted")}>
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-4 text-sm">
+              <span className="num inline-flex items-center whitespace-nowrap rounded-full bg-approved/10 px-3 py-1 text-[13px] font-bold text-approved">{L(s.benefitLabel)}</span>
+              <span className={cn("flex items-center gap-1 whitespace-nowrap text-xs text-muted")}>
                 <CalendarClock className="size-3.5" aria-hidden />
                 {t("scheme.last_date")}: {formatDate(s.closes, lang)}
               </span>

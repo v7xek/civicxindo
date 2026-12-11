@@ -764,5 +764,16 @@
  "sync.error": "डेटाबेस तक नहीं पहुँच पा रहे; इस डिवाइस पर काम जारी",
  "sync.title_remote": "साझा डेटाबेस",
  "sync.title_local": "इस डिवाइस पर डेमो डेटा",
- "sync.local_sub": "कोई डेटाबेस नहीं जुड़ा। डेटा केवल इस ब्राउज़र में है।"
+ "sync.local_sub": "कोई डेटाबेस नहीं जुड़ा। डेटा केवल इस ब्राउज़र में है।",
+ "home.float_credited": "राशि जमा",
+ "home.float_verified": "ज़िला कार्यालय द्वारा सत्यापित",
+ "home.cat_overline": "जल्दी खोजें",
+ "home.cat_title": "श्रेणी के अनुसार देखें",
+ "home.cat_count": "{n} योजनाएँ",
+ "home.cat_count_1": "1 योजना",
+ "home.featured_overline": "अभी खुली",
+ "dash.s_active": "सक्रिय",
+ "dash.s_received": "प्राप्त",
+ "dash.s_unread": "अपठित",
+ "dash.quick": "त्वरित कार्य"
 }
